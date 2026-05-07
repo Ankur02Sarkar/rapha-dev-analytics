@@ -9,7 +9,7 @@ describe("chat-export-sample.txt", () => {
 
     expect(out.indexes.sendersWhoTagged).toContain("Aswanth RCure");
     expect(out.indexes.sendersWhoTagged).toContain("Ankur Sarkar");
-    expect(out.stats.totalFixLogsTagged).toBeGreaterThan(0);
+    expect(out.stats.totalFixItemsTagged).toBeGreaterThan(0);
 
     const aswanth = out.indexes.messagesBySenderTagged["Aswanth RCure"] ?? [];
     expect(aswanth.some((m) => m.text.includes("- Checkout page new design implementation in progress"))).toBe(true);

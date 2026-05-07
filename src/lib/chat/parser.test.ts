@@ -15,6 +15,8 @@ describe("parseWhatsAppExport", () => {
     expect(out.messages[0]?.sender).toBe("Aswanth RCure");
     expect(out.messages[0]?.hasPawanTag).toBe(true);
     expect(out.messages[0]?.text).toBe("@\u2068Pawan Raphacure\u2069 \nStarted working on new checkout page design.");
+    expect(out.messages[0]?.isFixLog).toBe(false);
+    expect(out.messages[0]?.fixCount).toBe(0);
     expect(out.indexes.sendersWhoTagged).toContain("Aswanth RCure");
     expect(out.indexes.sendersWhoTagged).toContain("Ankur Sarkar");
     expect(out.stats.totalTagged).toBe(2);

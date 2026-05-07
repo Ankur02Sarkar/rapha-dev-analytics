@@ -8,6 +8,7 @@ export type ParsedMessage = {
   text: string;
   hasPawanTag: boolean;
   isFixLog: boolean;
+  fixCount: number;
 };
 
 export type ChatIndexes = {
@@ -23,7 +24,7 @@ export type ChatParseResult = {
     totalMessages: number;
     totalUserMessages: number;
     totalTagged: number;
-    totalFixLogsTagged: number;
+    totalFixItemsTagged: number;
   };
 };
 

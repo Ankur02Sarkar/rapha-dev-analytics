@@ -7,6 +7,7 @@ import { MessageList } from "@/src/components/message-list";
 import { SenderSelect } from "@/src/components/sender-select";
 import { Uploader } from "@/src/components/uploader";
 import { filterTaggedMessagesForSender } from "@/src/lib/chat/indexes";
+import { countWorkingDaysInclusive } from "@/src/lib/chat/working-days";
 import type { DateKey } from "@/src/types/chat";
 import type { ChatParseResult } from "@/src/types/chat";
 import type { WorkerRequest, WorkerResponse } from "@/src/workers/chatParser.worker";
@@ -80,6 +81,24 @@ export default function Page() {
     return filterTaggedMessagesForSender(result.indexes.messagesBySenderTagged, selectedSender, startDate, endDate, fixLogsOnly);
   }, [result, selectedSender, startDate, endDate, fixLogsOnly, dateError]);
 
+  const filteredFixItemsCount = useMemo(() => {
+    if (!fixLogsOnly) return 0;
+    let sum = 0;
+    for (const m of filtered) sum += m.fixCount;
+    return sum;
+  }, [filtered, fixLogsOnly]);
+
+  const avgFixesPerWorkingDay = useMemo(() => {
+    if (!fixLogsOnly) return 0;
+    if (!filteredFixItemsCount) return 0;
+    const minDate = startDate ?? filtered.reduce<DateKey | null>((acc, m) => (acc === null || m.dateKey < acc ? m.dateKey : acc), null);
+    const maxDate = endDate ?? filtered.reduce<DateKey | null>((acc, m) => (acc === null || m.dateKey > acc ? m.dateKey : acc), null);
+    if (!minDate || !maxDate) return 0;
+    const workingDays = countWorkingDaysInclusive(minDate, maxDate);
+    if (!workingDays) return 0;
+    return filteredFixItemsCount / workingDays;
+  }, [fixLogsOnly, filtered, filteredFixItemsCount, startDate, endDate]);
+
   if (!result) {
     return (
       <main className="min-h-dvh bg-white text-black">
@@ -106,8 +125,10 @@ export default function Page() {
           selectedSender={selectedSender}
           filteredCount={filtered.length}
           totalTaggers={senders.length}
-          totalInChat={fixLogsOnly ? result.stats.totalFixLogsTagged : result.stats.totalTagged}
+          totalInChat={fixLogsOnly ? result.stats.totalFixItemsTagged : result.stats.totalTagged}
           fixLogsOnly={fixLogsOnly}
+          filteredFixItemsCount={filteredFixItemsCount}
+          avgFixesPerWorkingDay={avgFixesPerWorkingDay}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SenderSelect senders={senders} value={selectedSender} onChange={setSelectedSender} />

@@ -1,6 +1,7 @@
 import type { ChatParseResult, ParsedMessage } from "../../types/chat";
 import { toDateKeyLocal } from "./date";
 import { isExcludedMessageText, isSystemLine } from "./exclusions";
+import { countFixItems } from "./fix-log";
 import { hasPawanTag } from "./tag";
 
 type HeaderMatch = {
@@ -65,7 +66,8 @@ export function parseWhatsAppExport(input: string): ChatParseResult {
     const text = currentTextParts.join("\n");
     if (isExcludedMessageText(text)) return;
     const tagged = hasPawanTag(text);
-    const isFixLog = text.includes("-");
+    const fixCount = countFixItems(text);
+    const isFixLog = fixCount > 0;
     messages.push({
       id: `${currentTimestamp.getTime()}-${messages.length}`,
       sender: currentSender,
@@ -74,6 +76,7 @@ export function parseWhatsAppExport(input: string): ChatParseResult {
       text,
       hasPawanTag: tagged,
       isFixLog,
+      fixCount,
     });
   };
 
@@ -111,7 +114,7 @@ export function parseWhatsAppExport(input: string): ChatParseResult {
   for (const m of messages) {
     if (!m.hasPawanTag || !m.sender) continue;
     totalTagged += 1;
-    if (m.isFixLog) totalFixLogsTagged += 1;
+    if (m.isFixLog) totalFixLogsTagged += m.fixCount;
     taggers.add(m.sender);
     (messagesBySenderTagged[m.sender] ??= []).push(m);
   }
@@ -124,7 +127,7 @@ export function parseWhatsAppExport(input: string): ChatParseResult {
       totalMessages: messages.length,
       totalUserMessages: messages.length,
       totalTagged,
-      totalFixLogsTagged,
+      totalFixItemsTagged: totalFixLogsTagged,
     },
   };
 }

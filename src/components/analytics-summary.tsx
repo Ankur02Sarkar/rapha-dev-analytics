@@ -6,9 +6,19 @@ type Props = {
   totalTaggers: number;
   totalInChat: number;
   fixLogsOnly: boolean;
+  filteredFixItemsCount: number;
+  avgFixesPerWorkingDay: number;
 };
 
-export function AnalyticsSummary({ selectedSender, filteredCount, totalTaggers, totalInChat, fixLogsOnly }: Props) {
+export function AnalyticsSummary({
+  selectedSender,
+  filteredCount,
+  totalTaggers,
+  totalInChat,
+  fixLogsOnly,
+  filteredFixItemsCount,
+  avgFixesPerWorkingDay,
+}: Props) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
       <div className="rounded-md border border-neutral-200 p-3">
@@ -27,6 +37,18 @@ export function AnalyticsSummary({ selectedSender, filteredCount, totalTaggers, 
         <div className="text-xs text-neutral-600">{fixLogsOnly ? "Fix logs (chat)" : "Tagged messages (chat)"}</div>
         <div className="mt-1 text-sm font-semibold">{totalInChat}</div>
       </div>
+      {fixLogsOnly ? (
+        <>
+          <div className="rounded-md border border-neutral-200 p-3">
+            <div className="text-xs text-neutral-600">Fix items (filtered)</div>
+            <div className="mt-1 text-sm font-semibold">{filteredFixItemsCount}</div>
+          </div>
+          <div className="rounded-md border border-neutral-200 p-3">
+            <div className="text-xs text-neutral-600">Avg fixes / working day</div>
+            <div className="mt-1 text-sm font-semibold">{avgFixesPerWorkingDay.toFixed(2)}</div>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
