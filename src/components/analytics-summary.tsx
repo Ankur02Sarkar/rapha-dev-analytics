@@ -37,7 +37,7 @@ export function AnalyticsSummary({
         <div className="text-xs text-neutral-600">{fixLogsOnly ? "Fix logs (chat)" : "Tagged messages (chat)"}</div>
         <div className="mt-1 text-sm font-semibold">{totalInChat}</div>
       </div>
-      {fixLogsOnly ? (
+      {/* {fixLogsOnly ? (
         <>
           <div className="rounded-md border border-neutral-200 p-3">
             <div className="text-xs text-neutral-600">Fix items (filtered)</div>
@@ -48,7 +48,7 @@ export function AnalyticsSummary({
             <div className="mt-1 text-sm font-semibold">{avgFixesPerWorkingDay.toFixed(2)}</div>
           </div>
         </>
-      ) : null}
+      ) : null} */}
     </div>
   );
 }
